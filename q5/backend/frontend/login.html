@@ -1,0 +1,28 @@
+<h2>Employee Login</h2>
+<form id="loginForm">
+  <input type="text" id="empId" placeholder="Employee ID" required><br/><br/>
+  <input type="password" id="password" placeholder="Password" required><br/><br/>
+  <button type="submit">Login</button>
+</form>
+<div id="msg"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$('#loginForm').submit(async function(e){
+  e.preventDefault();
+  const empId = $('#empId').val();
+  const password = $('#password').val();
+  try{
+    const res = await $.ajax({
+      url:'http://localhost:5000/api/login',
+      method:'POST',
+      contentType:'application/json',
+      data: JSON.stringify({empId,password})
+    });
+    localStorage.setItem('token',res.token);
+    window.location.href='profile.html';
+  }catch(err){
+    $('#msg').text(err.responseJSON?.message || "Login failed");
+  }
+});
+</script>

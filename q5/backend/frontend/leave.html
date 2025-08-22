@@ -1,0 +1,48 @@
+<h2>Leave Application</h2>
+<form id="leaveForm">
+  <input type="date" id="date" required>
+  <input type="text" id="reason" placeholder="Reason" required>
+  <button type="submit">Apply</button>
+</form>
+
+<h3>Your Leaves</h3>
+<ul id="leaveList"></ul>
+<button id="logout">Logout</button>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+const token = localStorage.getItem('token');
+if(!token) window.location.href='login.html';
+
+// Apply leave
+$('#leaveForm').submit(async function(e){
+  e.preventDefault();
+  await $.ajax({
+    url:'http://localhost:5000/api/leave',
+    method:'POST',
+    contentType:'application/json',
+    headers:{Authorization:token},
+    data: JSON.stringify({date:$('#date').val(), reason:$('#reason').val()})
+  });
+  loadLeaves();
+});
+
+// List leaves
+async function loadLeaves(){
+  const leaves = await $.ajax({
+    url:'http://localhost:5000/api/leave',
+    method:'GET',
+    headers:{Authorization:token}
+  });
+  $('#leaveList').empty();
+  leaves.forEach(l=>{
+    $('#leaveList').append(`<li>${l.date.split('T')[0]} - ${l.reason} - Granted: ${l.granted}</li>`);
+  });
+}
+loadLeaves();
+
+$('#logout').click(()=>{
+  localStorage.removeItem('token');
+  window.location.href='login.html';
+});
+</script>

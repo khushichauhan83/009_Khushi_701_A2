@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+
+<h2>Admin Dashboard</h2>
+
+<a href="add-category.html">Add Category</a> | 
+<a href="add-product.html">Add Product</a>
+
+<h3>All Categories:</h3>
+<table border="1" id="categoryTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<h3>All Products:</h3>
+<table border="1" id="productTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<button onclick="logout()">Logout</button>
+
+<script src="js/main.js"></script>
+<script>
+// Load categories and products
+async function loadData() {
+    // Load Categories
+    const resCat = await fetch('/categories');
+    const categories = await resCat.json();
+    const catTbody = document.querySelector('#categoryTable tbody');
+    catTbody.innerHTML = '';
+
+    categories.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${c.name}</td>
+            <td>
+                <button onclick="editCategory('${c._id}', '${c.name}')">Edit Name</button>
+                <button onclick="deleteCategory('${c._id}')">Delete</button>
+            </td>
+        `;
+        catTbody.appendChild(tr);
+    });
+
+    // Load Products
+    const resProd = await fetch('/products');
+    const products = await resProd.json();
+    const prodTbody = document.querySelector('#productTable tbody');
+    prodTbody.innerHTML = '';
+
+    products.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${p.name}</td>
+            <td>${p.category ? p.category.name : 'None'}</td>
+            <td>${p.price}</td>
+            <td>
+                <button onclick="editProduct('${p._id}', '${p.name}', ${p.price}, '${p.category ? p.category._id : ''}')">Edit</button>
+                <button onclick="deleteProduct('${p._id}')">Delete</button>
+            </td>
+        `;
+        prodTbody.appendChild(tr);
+    });
+}
+
+// Edit category name
+function editCategory(id, currentName){
+    const newName = prompt('Enter new category name:', currentName);
+    if(newName){
+        fetch(`/update-category/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({name: newName, parentId: ''}) // keep parent unchanged
+        }).then(()=> loadData());
+    }
+}
+
+// Delete category
+function deleteCategory(id){
+    if(confirm('Delete this category?')){
+        fetch(`/delete-category/${id}`, {method:'DELETE'}).then(()=> loadData());
+    }
+}
+
+// Edit product
+function editProduct(id, name, price, categoryId){
+    const newName = prompt('Enter new product name:', name);
+    const newPrice = prompt('Enter new product price:', price);
+    if(newName && newPrice){
+        fetch(`/update-product/${id}`, {
+            method:'PUT',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name:newName, price:Number(newPrice), categoryId})
+        }).then(()=> loadData());
+    }
+}
+
+// Delete product
+function deleteProduct(id){
+    if(confirm('Delete this product?')){
+        fetch(`/delete-product/${id}`, {method:'DELETE'}).then(()=> loadData());
+    }
+}
+
+// Logout
+async function logout(){
+    await fetch('/logout');
+    alert('Logged out');
+    window.location.href = '/';
+}
+
+// Load data on page load
+loadData();
+</script>
+</body>
+</html>

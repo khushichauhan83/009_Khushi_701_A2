@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random Number Fact</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Random Number Fact Generator</h1>
+  <button id="getFactBtn">Get a Random Fact</button>
+
+  <div id="factContainer">
+    <p id="fact">Click the button to get a number fact!</p>
+  </div>
+
+  <script>
+    const button = document.getElementById('getFactBtn');
+    const factEl = document.getElementById('fact');
+
+    button.addEventListener('click', async () => {
+      try {
+        const response = await fetch('/api/number'); // Relative URL
+        const data = await response.json();
+        factEl.textContent = `Number: ${data.number} → Fact: ${data.text}`;
+      } catch (error) {
+        factEl.textContent = "Error fetching number fact.";
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<h2>Add Product</h2>
+
+<form id="productForm">
+    <label>Product Name:</label><br>
+    <input type="text" name="name" placeholder="Product Name" required><br><br>
+
+    <label>Price:</label><br>
+    <input type="number" name="price" placeholder="Price" step="0.01" required><br><br>
+
+    <label>Category:</label><br>
+    <select name="categoryId" id="categorySelect" required>
+        <option value="">-- Select Category --</option>
+    </select><br><br>
+
+    <button type="submit">Add Product</button>
+</form>
+
+<br>
+<a href="admin-dashboard.html">Back to Dashboard</a>
+
+<script src="js/main.js"></script>
+<script>
+async function loadCategories(){
+    const res = await fetch('/categories'); // Server should return all categories
+    const categories = await res.json();
+    const select = document.getElementById('categorySelect');
+
+    categories.forEach(c => {
+        const option = document.createElement('option');
+        option.value = c._id;
+        option.textContent = c.name;
+        select.appendChild(option);
+    });
+}
+
+// Load categories when page opens
+loadCategories();
+</script>
